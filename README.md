@@ -12,3 +12,5 @@ I'm an Electrical Engineering student interested in developing projects and expl
 ## Featured Visualization
 
 ![Three-phase phasor animation](./phasor-three-phase.gif)
+
+![Three-phase sine waves flowing toward their phasors](./phasor-three-phase-flow.gif)

@@ -118,7 +118,6 @@
     }
     .vector { stroke-width: 2.8; stroke-linecap: round; }
     .phase-label { font-family: inherit; font-size: 12px; font-weight: 700; }
-    .wave-guide { fill: none; stroke-width: 1.8; opacity: .17; }
     .wave-trace {
       fill: none;
       stroke-width: 2.6;
@@ -190,7 +189,7 @@
   <main>
     <p class="eyebrow">Three-phase AC</p>
     <h1>From phasor to sine wave</h1>
-    <p class="intro">Watch each rotating vector trace its sine wave. The phases are 120° apart.</p>
+    <p class="intro">Watch each sine wave flow toward its phasor. At the left edge, every phase meets the matching vector value; the phases are 120° apart.</p>
 
     <section class="card" aria-label="Interactive three-phase phasor animation">
       <header class="card-header">
@@ -203,31 +202,29 @@
       </header>
 
       <svg class="diagram" viewBox="0 0 1000 420" role="img" aria-labelledby="diagram-title diagram-description">
-        <title id="diagram-title">Three rotating phasors trace three sine waves</title>
-        <desc id="diagram-description">White X and Y axes cross at the phasor circle. Yellow R, red S, and blue T vectors rotate 120 degrees apart. Dashed connectors join each vector tip to its growing sine-wave trace.</desc>
+        <title id="diagram-title">Three sine waves flow toward their rotating phasors</title>
+        <desc id="diagram-description">White X and Y axes cross at the phasor circle. Yellow R, red S, and blue T vectors rotate 120 degrees apart. Their complete sine waves flow from right to left in a loop; each wave meets its matching vector value at the left edge, with dashed connectors showing the relationship.</desc>
         <text class="svg-heading" x="48" y="46">PHASOR</text>
-        <text class="svg-heading" x="376" y="46">SINE WAVE</text>
+        <text class="svg-heading" x="296" y="46">SINE WAVE</text>
 
         <circle class="guide-circle" cx="184" cy="210" r="112"></circle>
-        <line class="axis" x1="44" y1="210" x2="324" y2="210"></line>
+        <line class="axis" x1="44" y1="210" x2="296" y2="210"></line>
         <line class="axis" x1="184" y1="70" x2="184" y2="350"></line>
-        <text class="svg-label" x="329" y="214">X</text>
+        <text class="svg-label" x="36" y="214" text-anchor="end">X</text>
         <text class="svg-label" x="189" y="67">Y</text>
 
-        <line class="grid" x1="376" y1="98" x2="956" y2="98"></line>
-        <line class="axis" x1="376" y1="210" x2="956" y2="210"></line>
-        <line class="grid" x1="376" y1="322" x2="956" y2="322"></line>
-        <line class="axis" x1="376" y1="94" x2="376" y2="326"></line>
-        <line class="grid" x1="666" y1="94" x2="666" y2="326"></line>
+        <line class="grid" x1="296" y1="98" x2="956" y2="98"></line>
+        <line class="axis" x1="296" y1="210" x2="956" y2="210"></line>
+        <line class="grid" x1="296" y1="322" x2="956" y2="322"></line>
+        <line class="axis" x1="296" y1="94" x2="296" y2="326"></line>
+        <line class="grid" x1="626" y1="94" x2="626" y2="326"></line>
         <line class="grid" x1="956" y1="94" x2="956" y2="326"></line>
-        <text class="svg-small" x="364" y="101" text-anchor="end">+1</text>
-        <text class="svg-small" x="364" y="214" text-anchor="end">0</text>
-        <text class="svg-small" x="364" y="325" text-anchor="end">−1</text>
-        <text class="svg-small" x="376" y="345" text-anchor="middle">0</text>
-        <text class="svg-small" x="666" y="345" text-anchor="middle">π</text>
+        <text class="svg-small" x="284" y="101" text-anchor="end">+1</text>
+        <text class="svg-small" x="284" y="325" text-anchor="end">−1</text>
+        <text class="svg-small" x="296" y="345" text-anchor="middle">0</text>
+        <text class="svg-small" x="626" y="345" text-anchor="middle">π</text>
         <text class="svg-small" x="956" y="345" text-anchor="middle">2π</text>
 
-        <g id="wave-guides"></g>
         <g id="connections"></g>
         <g id="wave-traces"></g>
         <g id="vectors"></g>
@@ -256,10 +253,9 @@
       const tau = 2 * Math.PI;
       const center = { x: 184, y: 210 };
       const radius = 112;
-      const graph = { left: 376, right: 956, center: 210, amplitude: 112 };
+      const graph = { left: center.x + radius, right: 956, center: 210, amplitude: 112 };
       const vectorGroup = document.getElementById("vectors");
       const connectionGroup = document.getElementById("connections");
-      const guideGroup = document.getElementById("wave-guides");
       const traceGroup = document.getElementById("wave-traces");
       const markerGroup = document.getElementById("wave-markers");
       const slider = document.getElementById("angle-slider");
@@ -277,38 +273,36 @@
         return node;
       }
 
-      function wavePoint(theta, offset) {
-        return {
-          x: graph.left + theta / tau * (graph.right - graph.left),
-          y: graph.center - Math.sin(theta + offset) * graph.amplitude
-        };
-      }
-
-      function makeWavePath(offset, endAngle, steps) {
+      function makeWavePath(offset, phaseAngle, steps) {
         const parts = [];
         for (let step = 0; step <= steps; step += 1) {
-          const theta = endAngle * step / steps;
-          const point = wavePoint(theta, offset);
+          const theta = tau * step / steps;
+          const point = {
+            x: graph.left + theta / tau * (graph.right - graph.left),
+            y: graph.center - Math.sin(theta + phaseAngle + offset) * graph.amplitude
+          };
           parts.push((step === 0 ? "M" : "L") + point.x.toFixed(2) + " " + point.y.toFixed(2));
         }
         return parts.join(" ");
       }
 
+      function wavePoint(phaseAngle, offset) {
+        return {
+          x: graph.left,
+          y: graph.center - Math.sin(phaseAngle + offset) * graph.amplitude
+        };
+      }
+
       function build() {
         offsets.forEach((offset, index) => {
-          guideGroup.appendChild(element("path", {
-            d: makeWavePath(offset, tau, 180),
-            class: "wave-guide",
-            stroke: colors[index]
-          }));
-
           const connection = element("line", {
             class: "link-line",
             stroke: colors[index]
           });
           const trace = element("path", {
             class: "wave-trace",
-            stroke: colors[index]
+            stroke: colors[index],
+            d: makeWavePath(offset, 0, 180)
           });
           const vector = element("line", {
             x1: center.x, y1: center.y,
@@ -341,8 +335,6 @@
 
       function render() {
         const degrees = Math.round(angle * 180 / Math.PI);
-        const progress = angle / tau;
-        const x = graph.left + progress * (graph.right - graph.left);
         angleValue.textContent = degrees + "°";
         slider.value = String(degrees);
 
@@ -351,9 +343,10 @@
           const value = Math.sin(phaseAngle);
           const tipX = center.x + radius * Math.cos(phaseAngle);
           const tipY = center.y - radius * Math.sin(phaseAngle);
-          const point = wavePoint(angle, offset);
-          const steps = Math.max(1, Math.ceil(progress * 180));
-
+          const point = {
+            x: graph.left,
+            y: graph.center - value * graph.amplitude
+          };
           vector.setAttribute("x2", tipX);
           vector.setAttribute("y2", tipY);
           tip.setAttribute("cx", tipX);
@@ -366,7 +359,7 @@
           connection.setAttribute("y1", tipY);
           connection.setAttribute("x2", point.x);
           connection.setAttribute("y2", point.y);
-          trace.setAttribute("d", makeWavePath(offset, angle, steps));
+          trace.setAttribute("d", makeWavePath(offset, angle, 180));
           marker.setAttribute("cx", point.x);
           marker.setAttribute("cy", point.y);
         });
